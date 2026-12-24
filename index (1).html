@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>मेरा समाचार</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#f3f3f1;color:#1c1c1c;line-height:1.6}
+  header{background:#a4161a;color:#fff;text-align:center;padding:14px}
+  header h1{margin:0;font-size:1.7rem}
+  nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;position:sticky;top:0}
+  button{border:1px solid #a4161a;background:#fff;color:#a4161a;border-radius:20px;padding:6px 14px;font-size:1rem;white-space:nowrap}
+  button.on{background:#a4161a;color:#fff}
+  main{max-width:640px;margin:auto;padding:10px}
+  article{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px}
+  article img{width:100%;border-radius:8px}
+  h2{margin:4px 0;font-size:1.2rem}
+  small{color:#666}
+  details p{white-space:pre-line}
+  summary{color:#a4161a;cursor:pointer}
+  footer{text-align:center;padding:16px;color:#666}
+</style>
+</head>
+<body>
+<header>
+  <h1>मेरा समाचार</h1>
+  <div id="tarikh"></div>
+</header>
+<nav id="menu"></nav>
+<main id="list"></main>
+<footer>© मेरा समाचार</footer>
+
+<script>
+// ===== यहाँ अपनी खबरें लिखें। नई खबर सबसे ऊपर जोड़ें। =====
+// photo में तस्वीर की फ़ाइल का नाम लिखें, जैसे "photo1.jpg" (खाली भी छोड़ सकते हैं)
+// PDF या दूसरी फ़ाइल जोड़नी हो तो खबर में लिखें: file: "akhbar.pdf",
+const khabarein = [
+  {
+    vishay: "स्थानीय",
+    title: "नमूना खबर: यहाँ अपनी पहली खबर का शीर्षक लिखें",
+    saar: "यह सिर्फ़ उदाहरण है। यहाँ खबर की एक-दो लाइन लिखें।",
+    poori: "यहाँ पूरी खबर लिखें।",
+    date: "24 दिसंबर 2026",
+    photo: ""
+  },
+  {
+    vishay: "खेल",
+    title: "नमूना खबर: खेल की खबर का शीर्षक",
+    saar: "यह भी उदाहरण है।",
+    poori: "यहाँ पूरी खबर लिखें।",
+    date: "24 दिसंबर 2026",
+    photo: ""
+  }
+];
+// ===== इसके नीचे कुछ बदलने की ज़रूरत नहीं =====
+
+const menu = document.getElementById("menu");
+const list = document.getElementById("list");
+document.getElementById("tarikh").textContent =
+  new Date().toLocaleDateString("hi-IN", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+
+function dikhao(vishay) {
+  list.innerHTML = "";
+  khabarein.filter(k => vishay === "सभी" || k.vishay === vishay).forEach(k => {
+    const a = add(list, "article");
+    if (k.photo) { const i = add(a, "img"); i.src = k.photo; i.alt = k.title; }
+    add(a, "small", k.vishay + " • " + k.date);
+    add(a, "h2", k.title);
+    add(a, "div", k.saar);
+    const d = add(a, "details");
+    add(d, "summary", "पूरी खबर पढ़ें");
+    add(d, "p", k.poori);
+    if (k.file) { const l = add(a, "a", "📄 फ़ाइल खोलें"); l.href = k.file; l.target = "_blank"; l.style.display = "block"; }
+  });
+  [...menu.children].forEach(b => b.className = b.textContent === vishay ? "on" : "");
+}
+
+["सभी", ...new Set(khabarein.map(k => k.vishay))].forEach(v => {
+  add(menu, "button", v).onclick = () => dikhao(v);
+});
+dikhao("सभी");
+</script>
+</body>
+</html>
